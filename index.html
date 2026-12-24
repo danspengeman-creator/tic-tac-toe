@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1e1b4b">
+<title>Tic-Tac-Toe</title>
+<style>
+:root{
+  --lil:#ec4899; --lil-d:#be185d; --nol:#3b82f6; --nol-d:#1d4ed8;
+  --bg1:#1e1b4b; --bg2:#312e81; --card:#ffffff14; --txt:#fff;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%}
+body{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--txt);
+  background:radial-gradient(circle at 20% 0%,var(--bg2),var(--bg1) 70%);
+  display:flex;justify-content:center;align-items:flex-start;overflow-x:hidden;touch-action:manipulation}
+.wrap{width:100%;max-width:480px;min-height:100%;padding:max(16px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
+h1{margin:6px 0 4px;text-align:center;font-size:2.1rem;letter-spacing:1px}
+h1 span.x{color:var(--lil)} h1 span.o{color:var(--nol)}
+.sub{text-align:center;opacity:.75;margin:0 0 14px}
+.screen{display:none;flex:1;flex-direction:column;animation:fade .3s}
+.screen.on{display:flex}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.panel{background:var(--card);border:1px solid #ffffff22;border-radius:20px;padding:14px;margin-bottom:12px}
+.panel h2{margin:0 0 10px;font-size:1.05rem;text-align:center;font-weight:700}
+.row{display:flex;gap:10px}
+.opt{flex:1;border:3px solid transparent;border-radius:16px;padding:14px 8px;font:inherit;font-size:1.1rem;font-weight:700;color:#fff;
+  background:#ffffff1a;cursor:pointer;min-height:58px;transition:transform .12s,border-color .12s,background .12s}
+.opt:active{transform:scale(.96)}
+.opt small{display:block;font-weight:400;opacity:.8;font-size:.75rem;margin-top:2px}
+.opt.sel{border-color:#fff;background:#ffffff33}
+.opt.lil.sel{background:var(--lil);border-color:#fff}
+.opt.nol.sel{background:var(--nol);border-color:#fff}
+.opt.mode.sel{background:#8b5cf6}
+.go{margin-top:auto;border:0;border-radius:18px;padding:18px;font:inherit;font-size:1.4rem;font-weight:800;color:#fff;
+  background:linear-gradient(135deg,#f59e0b,#ef4444);box-shadow:0 8px 20px #0006;cursor:pointer}
+.go:active{transform:scale(.97)}
+.summary{text-align:center;opacity:.85;margin:0 0 12px;font-size:.95rem}
+/* game */
+.score{display:flex;gap:10px;margin-bottom:10px}
+.pl{flex:1;border-radius:16px;padding:8px 6px;text-align:center;background:#ffffff14;border:3px solid transparent;transition:all .2s}
+.pl.lil{--c:var(--lil)} .pl.nol{--c:var(--nol)}
+.pl .nm{font-weight:800;font-size:1.05rem}
+.pl .sym{font-size:.85rem;opacity:.85}
+.pl .pts{font-size:1.7rem;font-weight:900;line-height:1.1}
+.pl.turn{border-color:var(--c);background:color-mix(in srgb,var(--c) 30%,transparent);transform:scale(1.04);box-shadow:0 0 18px color-mix(in srgb,var(--c) 60%,transparent)}
+.pips{display:flex;gap:6px;justify-content:center;margin-top:2px;min-height:14px}
+.pip{width:12px;height:12px;border-radius:50%;background:#ffffff33}
+.pip.f{background:#fbbf24;box-shadow:0 0 8px #fbbf24}
+.status{text-align:center;font-size:1.25rem;font-weight:800;min-height:34px;margin:4px 0 10px}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:min(440px,60vh);aspect-ratio:1;margin:0 auto}
+.cell{position:relative;border:0;border-radius:18px;background:#ffffff1f;box-shadow:inset 0 -4px 0 #0003;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font:inherit;font-size:min(18vw,5.5rem);font-weight:900;color:#fff;padding:0;transition:background .15s,transform .1s}
+.cell:active:not(.f){transform:scale(.94)}
+.cell.X{color:var(--lil)} .cell.O{color:var(--nol)}
+.cell.pX{color:var(--lil)} .cell.pO{color:var(--nol)}
+.cell.f{cursor:default}
+.cell span{display:block;animation:pop .28s cubic-bezier(.3,1.6,.5,1);text-shadow:0 3px 0 #0004}
+@keyframes pop{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
+.cell.win{background:#fbbf2466;animation:glow .7s infinite alternate}
+@keyframes glow{to{background:#fbbf24aa;transform:scale(1.04)}}
+.cell.dim{opacity:.45}
+.cell:not(.f):hover::after{content:attr(data-ghost);position:absolute;opacity:.25}
+.bar{display:flex;gap:10px;margin-top:14px}
+.small{flex:1;border:0;border-radius:14px;padding:13px;font:inherit;font-weight:700;color:#fff;background:#ffffff26;cursor:pointer;font-size:1rem}
+.small:active{transform:scale(.96)}
+/* overlay */
+.ov{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:20px;z-index:10;backdrop-filter:blur(4px)}
+.ov.on{display:flex}
+.modal{background:linear-gradient(160deg,#4338ca,#1e1b4b);border:2px solid #ffffff44;border-radius:26px;padding:24px 20px;width:100%;max-width:380px;text-align:center;animation:pop .35s cubic-bezier(.3,1.5,.5,1)}
+.modal .big{font-size:4rem;line-height:1}
+.modal h3{margin:8px 0 4px;font-size:1.7rem}
+.modal p{margin:4px 0 16px;opacity:.85}
+.modal .go{width:100%;display:block;margin-top:10px;font-size:1.2rem;padding:15px}
+.modal .small{width:100%;display:block;margin-top:10px;flex:none}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:11;overflow:hidden}
+.conf i{position:absolute;top:-20px;width:10px;height:14px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><span class="x">Tic</span>-Tac-<span class="o">Toe</span></h1>
+
+  <!-- Start -->
+  <div class="screen on" id="start">
+    <p class="sub">Lillian vs Nolan</p>
+    <div class="panel"><h2>What kind of game?</h2>
+      <div class="row" id="gMode">
+        <button class="opt mode sel" data-v="single">Single Game<small>One round</small></button>
+        <button class="opt mode" data-v="tourney">Best of 3<small>First to win 2</small></button>
+      </div></div>
+    <div class="panel"><h2>Who goes first?</h2>
+      <div class="row" id="gFirst">
+        <button class="opt lil sel" data-v="L">Lillian</button>
+        <button class="opt nol" data-v="N">Nolan</button>
+      </div></div>
+    <div class="panel"><h2>Who wants X?</h2>
+      <div class="row" id="gSym">
+        <button class="opt lil sel" data-v="L">Lillian is X<small>Nolan is O</small></button>
+        <button class="opt nol" data-v="N">Nolan is X<small>Lillian is O</small></button>
+      </div></div>
+    <p class="summary" id="sum"></p>
+    <button class="go" id="goBtn">Let's Play!</button>
+  </div>
+
+  <!-- Game -->
+  <div class="screen" id="game">
+    <div class="score">
+      <div class="pl lil" id="pL"><div class="nm">Lillian</div><div class="sym" id="sL"></div><div class="pts" id="tL">0</div><div class="pips" id="pipL"></div></div>
+      <div class="pl nol" id="pN"><div class="nm">Nolan</div><div class="sym" id="sN"></div><div class="pts" id="tN">0</div><div class="pips" id="pipN"></div></div>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="board" id="board"></div>
+    <div class="bar">
+      <button class="small" id="restart">Restart</button>
+      <button class="small" id="menu">Menu</button>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="ov"><div class="modal">
+  <div class="big" id="oIcon"></div><h3 id="oTitle"></h3><p id="oMsg"></p>
+  <button class="go" id="oMain"></button>
+  <button class="small" id="oMenu">Back to Menu</button>
+</div></div>
+<div class="conf" id="conf"></div>
+
+<script>
+(function(){
+  var NAMES={L:"Lillian",N:"Nolan"};
+  var LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  var $=function(id){return document.getElementById(id)};
+  var cfg={mode:"single",first:"L",xIs:"L"};
+  var st; // game state
+
+  function pick(groupId,key){
+    var g=$(groupId);
+    g.addEventListener("click",function(e){
+      var b=e.target.closest(".opt"); if(!b)return;
+      [].forEach.call(g.children,function(c){c.classList.remove("sel")});
+      b.classList.add("sel"); cfg[key]=b.dataset.v; summary();
+    });
+  }
+  pick("gMode","mode"); pick("gFirst","first"); pick("gSym","xIs");
+  function sym(p){return cfg.xIs===p?"X":"O"}
+  function summary(){
+    $("sum").textContent=NAMES[cfg.first]+" goes first. Lillian is "+sym("L")+" and Nolan is "+sym("N")+".";
+  }
+  summary();
+
+  function show(id){
+    ["start","game"].forEach(function(s){$(s).classList.toggle("on",s===id)});
+    window.scrollTo(0,0);
+  }
+
+  // build board
+  var cells=[];
+  for(var i=0;i<9;i++){
+    (function(i){
+      var c=document.createElement("button");
+      c.className="cell"; c.setAttribute("aria-label","Square "+(i+1));
+      c.addEventListener("click",function(){move(i)});
+      $("board").appendChild(c); cells.push(c);
+    })(i);
+  }
+
+  function startMatch(){
+    st={wins:{L:0,N:0},games:0,starter:cfg.first,board:null,turn:null,over:true};
+    $("sL").textContent="plays "+sym("L"); $("sN").textContent="plays "+sym("N");
+    show("game"); newRound();
+  }
+  function newRound(){
+    st.board=Array(9).fill(null); st.turn=st.starter; st.over=false;
+    cells.forEach(function(c){c.className="cell";c.innerHTML="";c.disabled=false});
+    render();
+  }
+  function render(){
+    $("tL").textContent=st.wins.L; $("tN").textContent=st.wins.N;
+    ["L","N"].forEach(function(p){
+      var box=$("pip"+p); box.innerHTML="";
+      if(cfg.mode==="tourney"){for(var k=0;k<2;k++){var d=document.createElement("div");d.className="pip"+(k<st.wins[p]?" f":"");box.appendChild(d)}}
+    });
+    $("pL").classList.toggle("turn",!st.over&&st.turn==="L");
+    $("pN").classList.toggle("turn",!st.over&&st.turn==="N");
+    if(!st.over){
+      var p=st.turn;
+      $("status").textContent=NAMES[p]+"'s turn ("+sym(p)+")";
+      $("status").style.color=p==="L"?"#f9a8d4":"#93c5fd";
+    }
+  }
+  function move(i){
+    if(st.over||st.board[i])return;
+    var p=st.turn, s=sym(p);
+    st.board[i]=p;
+    var c=cells[i]; c.classList.add("f",s); c.innerHTML="<span>"+s+"</span>";
+    beep(p==="L"?660:440,.08);
+    var line=winLine(p);
+    if(line){return finishRound(p,line)}
+    if(st.board.every(Boolean)){return finishRound(null)}
+    st.turn=p==="L"?"N":"L"; render();
+  }
+  function winLine(p){
+    for(var k=0;k<LINES.length;k++){var l=LINES[k];
+      if(l.every(function(i){return st.board[i]===p}))return l}
+    return null;
+  }
+  function finishRound(winner,line){
+    st.over=true;
+    cells.forEach(function(c,i){c.classList.add("f");
+      if(line){c.classList.add(line.indexOf(i)>-1?"win":"dim")}else{c.classList.add("dim")}});
+    if(winner){st.wins[winner]++; st.games++}
+    render();
+    $("pL").classList.remove("turn");$("pN").classList.remove("turn");
+    var t=cfg.mode==="tourney";
+    if(winner){
+      $("status").textContent=NAMES[winner]+" wins this game!";
+      $("status").style.color=winner==="L"?"#f9a8d4":"#93c5fd";
+    } else {
+      $("status").textContent="It's a draw!"; $("status").style.color="#fde68a";
+    }
+    var matchWon=t&&winner&&st.wins[winner]===2;
+    setTimeout(function(){
+      if(matchWon){
+        if(winner==="L"||winner==="N")jingle(true);
+        overlay("👑",NAMES[winner]+" wins the match!",
+          NAMES[winner]+" takes it "+st.wins[winner]+" to "+st.wins[winner==="L"?"N":"L"]+". Great playing, "+NAMES[winner==="L"?"N":"L"]+"!",
+          "New Match",function(){hide();startMatch()});
+        confetti();
+      } else if(winner){
+        jingle(false);
+        overlay(winner==="L"?"🦄":"⚾",NAMES[winner]+" wins!",
+          t?("Score: Lillian "+st.wins.L+", Nolan "+st.wins.N):"Nice three in a row!",
+          t?"Next Game":"Play Again",function(){hide();nextRound()});
+        if(!t)confetti(24);
+      } else {
+        overlay("🤝","It's a draw!",t?"Draws do not count. Play this game again.":"Nobody got three in a row.",
+          t?"Replay Game":"Play Again",function(){hide();nextRound()});
+      }
+    },900);
+  }
+  function nextRound(){
+    // winner of the last game or either player: alternate who starts
+    st.starter=st.starter==="L"?"N":"L"; newRound();
+  }
+  function overlay(icon,title,msg,btn,fn){
+    $("oIcon").textContent=icon;$("oTitle").textContent=title;$("oMsg").textContent=msg;
+    $("oMain").textContent=btn;$("oMain").onclick=fn;$("ov").classList.add("on");
+  }
+  function hide(){$("ov").classList.remove("on");$("conf").innerHTML=""}
+  $("oMenu").onclick=function(){hide();show("start")};
+  $("menu").onclick=function(){hide();show("start")};
+  $("restart").onclick=function(){
+    if(!st)return; st.wins={L:0,N:0};st.starter=cfg.first;hide();newRound();
+  };
+  $("goBtn").onclick=function(){startMatch()};
+
+  function confetti(n){
+    var box=$("conf"),cols=["#ec4899","#3b82f6","#fbbf24","#34d399","#a78bfa"];
+    for(var i=0;i<(n||60);i++){
+      var e=document.createElement("i");
+      e.style.left=Math.random()*100+"%";
+      e.style.background=cols[i%cols.length];
+      e.style.animationDuration=(2+Math.random()*2)+"s";
+      e.style.animationDelay=Math.random()*.6+"s";
+      box.appendChild(e);
+    }
+  }
+  // tiny sounds
+  var ac;
+  function beep(f,d,delay){
+    try{
+      ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+      var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+(delay||0);
+      o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.12,t);
+      g.gain.exponentialRampToValueAtTime(.001,t+d);
+      o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d);
+    }catch(e){}
+  }
+  function jingle(big){
+    var n=big?[523,659,784,1047,784,1047]:[523,659,784];
+    n.forEach(function(f,i){beep(f,.18,i*.14)});
+  }
+})();
+</script>
+</body>
+</html>
