@@ -49,20 +49,18 @@ h1 span.x{color:var(--lil)} h1 span.o{color:var(--nol)}
 .pips{display:flex;gap:6px;justify-content:center;margin-top:2px;min-height:14px}
 .pip{width:12px;height:12px;border-radius:50%;background:#ffffff33}
 .pip.f{background:#fbbf24;box-shadow:0 0 8px #fbbf24}
-.status{text-align:center;font-size:1.25rem;font-weight:800;min-height:34px;margin:4px 0 10px}
-.board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:min(440px,60vh);aspect-ratio:1;margin:0 auto}
+.status{text-align:center;font-size:1.25rem;font-weight:800;height:34px;line-height:34px;white-space:nowrap;overflow:hidden;margin:4px 0 10px}
+.board{--bs:min(92vw,440px,56vh);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:10px;width:var(--bs);height:var(--bs);min-width:var(--bs);min-height:var(--bs);flex:none;margin:0 auto}
 .cell{position:relative;border:0;border-radius:18px;background:#ffffff1f;box-shadow:inset 0 -4px 0 #0003;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;font:inherit;font-size:min(18vw,5.5rem);font-weight:900;color:#fff;padding:0;transition:background .15s,transform .1s}
+  display:flex;align-items:center;justify-content:center;font:inherit;font-size:calc(var(--bs)*.26);line-height:1;overflow:hidden;min-width:0;min-height:0;font-weight:900;color:#fff;padding:0;transition:background .15s,transform .1s}
 .cell:active:not(.f){transform:scale(.94)}
-.cell.X{color:var(--lil)} .cell.O{color:var(--nol)}
-.cell.pX{color:var(--lil)} .cell.pO{color:var(--nol)}
+.cell.byL{color:var(--lil)} .cell.byN{color:var(--nol)}
 .cell.f{cursor:default}
 .cell span{display:block;animation:pop .28s cubic-bezier(.3,1.6,.5,1);text-shadow:0 3px 0 #0004}
 @keyframes pop{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
 .cell.win{background:#fbbf2466;animation:glow .7s infinite alternate}
-@keyframes glow{to{background:#fbbf24aa;transform:scale(1.04)}}
+@keyframes glow{to{background:#fbbf24aa}}
 .cell.dim{opacity:.45}
-.cell:not(.f):hover::after{content:attr(data-ghost);position:absolute;opacity:.25}
 .bar{display:flex;gap:10px;margin-top:14px}
 .small{flex:1;border:0;border-radius:14px;padding:13px;font:inherit;font-weight:700;color:#fff;background:#ffffff26;cursor:pointer;font-size:1rem}
 .small:active{transform:scale(.96)}
@@ -195,7 +193,7 @@ h1 span.x{color:var(--lil)} h1 span.o{color:var(--nol)}
     if(st.over||st.board[i])return;
     var p=st.turn, s=sym(p);
     st.board[i]=p;
-    var c=cells[i]; c.classList.add("f",s); c.innerHTML="<span>"+s+"</span>";
+    var c=cells[i]; c.classList.add("f","by"+p); c.innerHTML="<span>"+s+"</span>";
     beep(p==="L"?660:440,.08);
     var line=winLine(p);
     if(line){return finishRound(p,line)}
@@ -216,7 +214,7 @@ h1 span.x{color:var(--lil)} h1 span.o{color:var(--nol)}
     $("pL").classList.remove("turn");$("pN").classList.remove("turn");
     var t=cfg.mode==="tourney";
     if(winner){
-      $("status").textContent=NAMES[winner]+" wins this game!";
+      $("status").textContent=NAMES[winner]+" ("+sym(winner)+") wins this game!";
       $("status").style.color=winner==="L"?"#f9a8d4":"#93c5fd";
     } else {
       $("status").textContent="It's a draw!"; $("status").style.color="#fde68a";
@@ -232,7 +230,7 @@ h1 span.x{color:var(--lil)} h1 span.o{color:var(--nol)}
       } else if(winner){
         jingle(false);
         overlay(winner==="L"?"🦄":"⚾",NAMES[winner]+" wins!",
-          t?("Score: Lillian "+st.wins.L+", Nolan "+st.wins.N):"Nice three in a row!",
+          t?("Score: Lillian "+st.wins.L+", Nolan "+st.wins.N):"Nice three "+sym(winner)+"s in a row!",
           t?"Next Game":"Play Again",function(){hide();nextRound()});
         if(!t)confetti(24);
       } else {
