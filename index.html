@@ -8,7 +8,7 @@
 <title>Tic-Tac-Toe</title>
 <style>
 :root{
-  --lil:#e8348a; --nol:#2563eb; --mab:#16a34a; --ink:#2f2f3f; --paper:#fffdf6; --line:#cfe2f3;
+  --lil:#e8348a; --nol:#2563eb; --mab:#16a34a; --mom:#9333ea; --dad:#ea580c; --ink:#2f2f3f; --paper:#fffdf6; --line:#cfe2f3;
   --hand:"Helvetica Neue",Arial,"Segoe UI",system-ui,sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -25,6 +25,8 @@ h1{margin:6px 0 4px;text-align:center;font-size:2.3rem;letter-spacing:1px;transf
 h1 .x{color:var(--lil)} h1 .o{color:var(--nol)}
 .sub{text-align:center;opacity:.7;margin:0 0 12px;font-size:1.05rem}
 .opt.pc small{color:var(--ink)}
+#gWho{flex-wrap:wrap}
+#gWho .opt{flex:1 1 28%;min-width:0}
 .hint{text-align:center;font-size:.85rem;opacity:.7;margin:8px 0 0}
 .screen{display:none;flex:1;flex-direction:column;animation:fade .3s}
 .screen.on{display:flex}
@@ -173,9 +175,9 @@ h1 .x{color:var(--lil)} h1 .o{color:var(--nol)}
 
 <script>
 (function(){
-  var NAMES={L:"Lillian",N:"Nolan",M:"Mabel"};
-  var COLORS={L:"var(--lil)",N:"var(--nol)",M:"var(--mab)"};
-  var ORDER=["L","N","M"];
+  var NAMES={L:"Lillian",N:"Nolan",M:"Mabel",P:"Mom",D:"Dad"};
+  var COLORS={L:"var(--lil)",N:"var(--nol)",M:"var(--mab)",P:"var(--mom)",D:"var(--dad)"};
+  var ORDER=["L","N","M","P","D"];
   var LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
   var $=function(id){return document.getElementById(id)};
   var cfg={mode:"single",players:["L","N"],first:"L",xIs:"L"};
@@ -350,7 +352,7 @@ h1 .x{color:var(--lil)} h1 .o{color:var(--nol)}
         confetti();
       } else if(winner){
         jingle(false);
-        overlay(winner==="L"?"🦄":winner==="N"?"⚾":"🌟",NAMES[winner]+" wins!",
+        overlay(winner==="L"?"🦄":winner==="N"?"⚾":winner==="P"?"💜":winner==="D"?"🏆":"🌟",NAMES[winner]+" wins!",
           (t?score:"Nice three "+sym(winner)+"s in a row! ")+nx,
           t?"Next Game":"Play Again",function(){hide();nextRound()});
         if(!t)confetti(24);
