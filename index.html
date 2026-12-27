@@ -8,8 +8,8 @@
 <title>Tic-Tac-Toe</title>
 <style>
 :root{
-  --lil:#e8348a; --nol:#2563eb; --ink:#2f2f3f; --paper:#fffdf6; --line:#cfe2f3;
-  --hand:"Comic Sans MS","Chalkboard SE","Marker Felt","Segoe Print","Bradley Hand",cursive,sans-serif;
+  --lil:#e8348a; --nol:#2563eb; --mab:#16a34a; --ink:#2f2f3f; --paper:#fffdf6; --line:#cfe2f3;
+  --hand:"Helvetica Neue",Arial,"Segoe UI",system-ui,sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%}
@@ -24,6 +24,8 @@ body{font-family:var(--hand);color:var(--ink);
 h1{margin:6px 0 4px;text-align:center;font-size:2.3rem;letter-spacing:1px;transform:rotate(-1.5deg)}
 h1 .x{color:var(--lil)} h1 .o{color:var(--nol)}
 .sub{text-align:center;opacity:.7;margin:0 0 12px;font-size:1.05rem}
+.opt.pc small{color:var(--ink)}
+.hint{text-align:center;font-size:.85rem;opacity:.7;margin:8px 0 0}
 .screen{display:none;flex:1;flex-direction:column;animation:fade .3s}
 .screen.on{display:flex}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -36,17 +38,15 @@ h1 .x{color:var(--lil)} h1 .o{color:var(--nol)}
   background:#fff;cursor:pointer;min-height:58px;transition:transform .12s,background .12s}
 .opt:active{transform:scale(.96)}
 .opt small{display:block;font-weight:400;opacity:.75;font-size:.78rem;margin-top:2px}
-.opt.lil{color:var(--lil)} .opt.nol{color:var(--nol)}
+.opt.pc{color:var(--c)}
 .opt.mode{color:var(--ink)}
 .opt.sel{border-color:var(--ink);box-shadow:2px 3px 0 var(--ink)}
-.opt.lil.sel{background:#fde1ef;border-color:var(--lil);box-shadow:2px 3px 0 var(--lil)}
-.opt.nol.sel{background:#dbe8fd;border-color:var(--nol);box-shadow:2px 3px 0 var(--nol)}
+.opt.pc.sel{background:color-mix(in srgb,var(--c) 16%,#fff);border-color:var(--c);box-shadow:2px 3px 0 var(--c)}
 .opt.mode.sel{background:#fff1a8;border-color:#d99a00;box-shadow:2px 3px 0 #d99a00}
 .go{margin-top:auto;border:3px solid var(--ink);padding:16px;font:inherit;font-size:1.5rem;font-weight:800;color:var(--ink);
   background:#ffd54a;box-shadow:3px 4px 0 var(--ink);cursor:pointer}
 .go:active{transform:translate(2px,3px);box-shadow:1px 1px 0 var(--ink)}
 .symcard{flex:1;display:flex;flex-direction:column;align-items:center;gap:0;padding:8px 6px 10px;font:inherit;cursor:pointer;border:4px solid var(--c);border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c);box-shadow:3px 4px 0 var(--c)}
-.symcard.lil{--c:var(--lil)} .symcard.nol{--c:var(--nol)}
 .symcard:active{transform:translate(2px,3px);box-shadow:1px 1px 0 var(--c)}
 .symcard .nm{font-size:1.3rem;font-weight:800}
 .symcard .bigsym{font-size:4.6rem;font-weight:900;line-height:1.05}
@@ -56,7 +56,7 @@ h1 .x{color:var(--lil)} h1 .o{color:var(--nol)}
 /* score */
 .score{display:flex;gap:10px;margin-bottom:8px}
 .pl{flex:1;padding:6px 6px 8px;text-align:center;background:#fff;border:3px solid #2f2f3f44;transition:border-color .2s,background .2s,box-shadow .2s}
-.pl.lil{--c:var(--lil);color:var(--lil)} .pl.nol{--c:var(--nol);color:var(--nol)}
+.pl{color:var(--c)}
 .pl .nm{font-weight:800;font-size:1.1rem}
 .pl .sym{font-size:.85rem;color:var(--ink);opacity:.75}
 .pl .pts{font-size:1.7rem;font-weight:900;line-height:1.1}
@@ -70,8 +70,8 @@ h1 .x{color:var(--lil)} h1 .o{color:var(--nol)}
 .status .big b{display:inline-block;font-size:2.1rem;line-height:1;vertical-align:-3px;margin-right:6px;color:var(--c)}
 .status .sm{font-size:.92rem;font-weight:700;color:var(--ink);opacity:.8}
 .status.gold{--c:#d99a00}
-.board.tL::after,.board.tN::after{content:"";position:absolute;inset:-10px;border:4px dashed var(--tc);border-radius:22px;pointer-events:none}
-.board.tL{--tc:var(--lil)} .board.tN{--tc:var(--nol)}
+.board.on::after{content:"";position:absolute;inset:-10px;border:4px dashed var(--tc);border-radius:22px;pointer-events:none}
+
 /* board: fixed size */
 .board{--bs:min(92vw,440px,54vh);position:relative;width:var(--bs);height:var(--bs);min-width:var(--bs);min-height:var(--bs);flex:none;margin:0 auto}
 .board svg.lines,.board svg.strike{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
@@ -80,7 +80,7 @@ h1 .x{color:var(--lil)} h1 .o{color:var(--nol)}
 .cell.f{cursor:default}
 .mark{position:absolute;inset:8%;width:84%;height:84%;overflow:visible;pointer-events:none}
 .mark g{fill:none;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
-.byL .mark g{stroke:var(--lil)} .byN .mark g{stroke:var(--nol)}
+.mark g{stroke:var(--c)}
 .mark path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .28s ease-out forwards}
 .mark path.p2{animation-delay:.28s}
 .mark path.oo{animation-duration:.5s}
@@ -125,22 +125,19 @@ h1 .x{color:var(--lil)} h1 .o{color:var(--nol)}
 
   <!-- Start -->
   <div class="screen on" id="start">
-    <p class="sub">Lillian vs Nolan</p>
+    <p class="sub">Pick two players</p>
     <div class="panel"><h2>What kind of game?</h2>
       <div class="row" id="gMode">
         <button class="opt mode sel" data-v="single">Single Game<small>One round</small></button>
         <button class="opt mode" data-v="tourney">Best of 3<small>First to win 2</small></button>
       </div></div>
+    <div class="panel"><h2>Who is playing?</h2>
+      <div class="row" id="gWho"></div>
+      <p class="hint">Tap two names</p></div>
     <div class="panel"><h2>Who goes first?</h2>
-      <div class="row" id="gFirst">
-        <button class="opt lil sel" data-v="L">Lillian</button>
-        <button class="opt nol" data-v="N">Nolan</button>
-      </div></div>
+      <div class="row" id="gFirst"></div></div>
     <div class="panel"><h2>Who is X and who is O?</h2>
-      <div class="row" id="gSym">
-        <button class="symcard lil" id="cardL" aria-label="Lillian"><span class="nm">Lillian</span><span class="bigsym" id="bsL">X</span><span class="has" id="hsL">has X</span></button>
-        <button class="symcard nol" id="cardN" aria-label="Nolan"><span class="nm">Nolan</span><span class="bigsym" id="bsN">O</span><span class="has" id="hsN">has O</span></button>
-      </div>
+      <div class="row" id="gSym"></div>
       <button class="small swap" id="swap">Tap here to swap X and O</button></div>
     <p class="summary" id="sum"></p>
     <button class="go" id="goBtn">Let's Play!</button>
@@ -148,10 +145,7 @@ h1 .x{color:var(--lil)} h1 .o{color:var(--nol)}
 
   <!-- Game -->
   <div class="screen" id="game">
-    <div class="score">
-      <div class="pl lil" id="pL"><div class="nm">Lillian</div><div class="sym" id="sL"></div><div class="pts" id="tL">0</div><div class="pips" id="pipL"></div></div>
-      <div class="pl nol" id="pN"><div class="nm">Nolan</div><div class="sym" id="sN"></div><div class="pts" id="tN">0</div><div class="pips" id="pipN"></div></div>
-    </div>
+    <div class="score" id="score"></div>
     <div class="status" id="status"></div>
     <div class="board" id="board">
       <svg class="lines draw" id="lines" viewBox="0 0 300 300" filter="url(#crayon)">
@@ -179,30 +173,64 @@ h1 .x{color:var(--lil)} h1 .o{color:var(--nol)}
 
 <script>
 (function(){
-  var NAMES={L:"Lillian",N:"Nolan"};
+  var NAMES={L:"Lillian",N:"Nolan",M:"Mabel"};
+  var COLORS={L:"var(--lil)",N:"var(--nol)",M:"var(--mab)"};
+  var ORDER=["L","N","M"];
   var LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
   var $=function(id){return document.getElementById(id)};
-  var cfg={mode:"single",first:"L",xIs:"L"};
+  var cfg={mode:"single",players:["L","N"],first:"L",xIs:"L"};
   var st;
+  function opp(p){return cfg.players[0]===p?cfg.players[1]:cfg.players[0]}
+  function sym(p){return cfg.xIs===p?"X":"O"}
+  function mk(tag,cls,html,color){var e=document.createElement(tag);e.className=cls;e.innerHTML=html;if(color)e.style.setProperty("--c",color);return e}
 
-  function pick(groupId,key){
-    var g=$(groupId);
-    g.addEventListener("click",function(e){
-      var b=e.target.closest(".opt"); if(!b)return;
-      [].forEach.call(g.children,function(c){c.classList.remove("sel")});
-      b.classList.add("sel"); cfg[key]=b.dataset.v; summary();
+  $("gMode").addEventListener("click",function(e){
+    var b=e.target.closest(".opt"); if(!b)return;
+    [].forEach.call($("gMode").children,function(c){c.classList.remove("sel")});
+    b.classList.add("sel"); cfg.mode=b.dataset.v;
+  });
+
+  function buildWho(){
+    var g=$("gWho"); g.innerHTML="";
+    ORDER.forEach(function(p){
+      var b=mk("button","opt pc"+(cfg.players.indexOf(p)>-1?" sel":""),NAMES[p],COLORS[p]);
+      b.onclick=function(){
+        if(cfg.players.indexOf(p)>-1)return; // already playing
+        cfg.players=[cfg.players[1],p]; // newest pick replaces the oldest
+        fixup(); buildAll();
+      };
+      g.appendChild(b);
     });
   }
-  pick("gMode","mode"); pick("gFirst","first");
-  function swapSyms(){cfg.xIs=cfg.xIs==="L"?"N":"L"; summary()}
-  $("cardL").onclick=swapSyms; $("cardN").onclick=swapSyms; $("swap").onclick=swapSyms;
-  function sym(p){return cfg.xIs===p?"X":"O"}
-  function summary(){
-    $("bsL").textContent=sym("L"); $("bsN").textContent=sym("N");
-    $("hsL").textContent="has "+sym("L"); $("hsN").textContent="has "+sym("N");
-    $("sum").textContent=NAMES[cfg.first]+" goes first. Lillian is "+sym("L")+" and Nolan is "+sym("N")+".";
+  function fixup(){
+    if(cfg.players.indexOf(cfg.first)<0)cfg.first=cfg.players[0];
+    if(cfg.players.indexOf(cfg.xIs)<0)cfg.xIs=cfg.players[0];
   }
-  summary();
+  function buildFirst(){
+    var g=$("gFirst"); g.innerHTML="";
+    cfg.players.forEach(function(p){
+      var b=mk("button","opt pc"+(cfg.first===p?" sel":""),NAMES[p],COLORS[p]);
+      b.onclick=function(){cfg.first=p;buildFirst();summary()};
+      g.appendChild(b);
+    });
+  }
+  function buildSym(){
+    var g=$("gSym"); g.innerHTML="";
+    cfg.players.forEach(function(p){
+      var b=mk("button","symcard",'<span class="nm">'+NAMES[p]+'</span><span class="bigsym">'+sym(p)+'</span><span class="has">has '+sym(p)+'</span>',COLORS[p]);
+      b.setAttribute("aria-label",NAMES[p]);
+      b.onclick=swapSyms;
+      g.appendChild(b);
+    });
+  }
+  function swapSyms(){cfg.xIs=opp(cfg.xIs); buildSym(); summary()}
+  $("swap").onclick=swapSyms;
+  function summary(){
+    var a=cfg.players[0],b=cfg.players[1];
+    $("sum").textContent=NAMES[cfg.first]+" goes first. "+NAMES[a]+" is "+sym(a)+" and "+NAMES[b]+" is "+sym(b)+".";
+  }
+  function buildAll(){buildWho();buildFirst();buildSym();summary()}
+  buildAll();
 
   function show(id){
     ["start","game"].forEach(function(s){$(s).classList.toggle("on",s===id)});
@@ -232,10 +260,17 @@ h1 .x{color:var(--lil)} h1 .o{color:var(--nol)}
     return '<svg class="mark" viewBox="0 0 100 100"><g filter="url(#crayon)" transform="'+t+'">'+body+'</g></svg>';
   }
 
+  function buildScore(){
+    var box=$("score"); box.innerHTML="";
+    cfg.players.forEach(function(p){
+      var d=mk("div","pl",'<div class="nm">'+NAMES[p]+'</div><div class="sym">plays '+sym(p)+'</div><div class="pts" id="t'+p+'">0</div><div class="pips" id="pip'+p+'"></div>',COLORS[p]);
+      d.id="p"+p; box.appendChild(d);
+    });
+  }
   function startMatch(){
-    st={wins:{L:0,N:0},games:0,starter:cfg.first,board:null,turn:null,over:true};
-    $("sL").textContent="plays "+sym("L"); $("sN").textContent="plays "+sym("N");
-    show("game"); newRound();
+    st={wins:{},games:0,starter:cfg.first,board:null,turn:null,over:true};
+    cfg.players.forEach(function(p){st.wins[p]=0});
+    buildScore(); show("game"); newRound();
   }
   function newRound(){
     st.board=Array(9).fill(null); st.turn=st.starter; st.over=false;
@@ -245,20 +280,19 @@ h1 .x{color:var(--lil)} h1 .o{color:var(--nol)}
     render();
   }
   function render(){
-    $("tL").textContent=st.wins.L; $("tN").textContent=st.wins.N;
-    ["L","N"].forEach(function(p){
+    cfg.players.forEach(function(p){
+      $("t"+p).textContent=st.wins[p];
       var box=$("pip"+p); box.innerHTML="";
       if(cfg.mode==="tourney"){for(var k=0;k<2;k++){var d=document.createElement("div");d.className="pip"+(k<st.wins[p]?" f":"");box.appendChild(d)}}
+      $("p"+p).classList.toggle("turn",!st.over&&st.turn===p);
     });
-    $("pL").classList.toggle("turn",!st.over&&st.turn==="L");
-    $("pN").classList.toggle("turn",!st.over&&st.turn==="N");
-    var b=$("board"); b.classList.remove("tL","tN");
+    var b=$("board"); b.classList.remove("on");
     if(!st.over){
       var p=st.turn, empty=st.board.every(function(x){return !x});
-      banner(p==="L"?"var(--lil)":"var(--nol)",
+      banner(COLORS[p],
         '<b>'+sym(p)+'</b>'+NAMES[p]+"'s turn",
         empty?NAMES[p]+" goes first this game and plays "+sym(p):"Tap a square to draw "+sym(p));
-      b.classList.add("t"+p);
+      b.style.setProperty("--tc",COLORS[p]); b.classList.add("on");
     }
   }
   function banner(color,big,small,gold){
@@ -269,12 +303,12 @@ h1 .x{color:var(--lil)} h1 .o{color:var(--nol)}
     if(!st||st.over||st.board[i])return;
     var p=st.turn, s=sym(p);
     st.board[i]=p;
-    var c=cells[i]; c.classList.add("f","by"+p); c.innerHTML=markSVG(s);
+    var c=cells[i]; c.classList.add("f"); c.style.setProperty("--c",COLORS[p]); c.innerHTML=markSVG(s);
     scribble();
     var line=winLine(p);
     if(line){return finishRound(p,line)}
     if(st.board.every(Boolean)){return finishRound(null)}
-    st.turn=p==="L"?"N":"L"; render();
+    st.turn=opp(p); render();
   }
   function winLine(p){
     for(var k=0;k<LINES.length;k++){var l=LINES[k];
@@ -295,16 +329,17 @@ h1 .x{color:var(--lil)} h1 .o{color:var(--nol)}
     if(line)setTimeout(function(){drawStrike(line)},450);
     if(winner){st.wins[winner]++; st.games++}
     render();
-    $("pL").classList.remove("turn");$("pN").classList.remove("turn");
+    cfg.players.forEach(function(p){$("p"+p).classList.remove("turn")});
+    $("board").classList.remove("on");
     var t=cfg.mode==="tourney";
-    $("board").classList.remove("tL","tN");
     if(winner){
-      banner(winner==="L"?"var(--lil)":"var(--nol)",'<b>'+sym(winner)+'</b>'+NAMES[winner]+" wins!","Three "+sym(winner)+"s in a row");
+      banner(COLORS[winner],'<b>'+sym(winner)+'</b>'+NAMES[winner]+" wins!","Three "+sym(winner)+"s in a row");
     } else {
       banner("#d99a00","It's a draw!","Nobody got three in a row",true);
     }
-    var other=winner==="L"?"N":"L";
-    var nx=NAMES[st.starter==="L"?"N":"L"]+" goes first next game.";
+    var other=winner?opp(winner):null;
+    var nx=NAMES[opp(st.starter)]+" goes first next game.";
+    var score="Score: "+cfg.players.map(function(p){return NAMES[p]+" "+st.wins[p]}).join(", ")+". ";
     var matchWon=t&&winner&&st.wins[winner]===2;
     setTimeout(function(){
       if(matchWon){
@@ -315,8 +350,8 @@ h1 .x{color:var(--lil)} h1 .o{color:var(--nol)}
         confetti();
       } else if(winner){
         jingle(false);
-        overlay(winner==="L"?"🦄":"⚾",NAMES[winner]+" wins!",
-          (t?("Score: Lillian "+st.wins.L+", Nolan "+st.wins.N+". "):"Nice three "+sym(winner)+"s in a row! ")+nx,
+        overlay(winner==="L"?"🦄":winner==="N"?"⚾":"🌟",NAMES[winner]+" wins!",
+          (t?score:"Nice three "+sym(winner)+"s in a row! ")+nx,
           t?"Next Game":"Play Again",function(){hide();nextRound()});
         if(!t)confetti(24);
       } else {
@@ -326,7 +361,7 @@ h1 .x{color:var(--lil)} h1 .o{color:var(--nol)}
     },1500);
   }
   function nextRound(){
-    st.starter=st.starter==="L"?"N":"L"; newRound();
+    st.starter=opp(st.starter); newRound();
   }
   function overlay(icon,title,msg,btn,fn){
     $("oIcon").textContent=icon;$("oTitle").textContent=title;$("oMsg").textContent=msg;
@@ -336,7 +371,7 @@ h1 .x{color:var(--lil)} h1 .o{color:var(--nol)}
   $("oMenu").onclick=function(){hide();show("start")};
   $("menu").onclick=function(){hide();show("start")};
   $("restart").onclick=function(){
-    if(!st)return; st.wins={L:0,N:0};st.starter=cfg.first;hide();newRound();
+    if(!st)return; cfg.players.forEach(function(p){st.wins[p]=0});st.starter=cfg.first;hide();newRound();
   };
   $("goBtn").onclick=function(){startMatch()};
 
@@ -351,7 +386,6 @@ h1 .x{color:var(--lil)} h1 .o{color:var(--nol)}
       box.appendChild(e);
     }
   }
-  // soft crayon scribble sound (filtered noise) and a small win jingle
   var ac;
   function ctx(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();return ac}
   function scribble(){
